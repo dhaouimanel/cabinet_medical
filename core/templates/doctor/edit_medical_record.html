@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f4f7fa;
+    color: #333;
+}
+
+.edit-medical-record-container {
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 30px 25px;
+    background-color: #fff;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.edit-medical-record-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.12);
+}
+
+.edit-medical-record-container h2 {
+    text-align: center;
+    font-weight: 700;
+    color: #0d6efd;
+    margin-bottom: 30px;
+}
+
+form .form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 5px;
+}
+
+form input[type="text"],
+form input[type="date"],
+form textarea,
+form select {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border: 1px solid #ced4da;
+    font-size: 1rem;
+    transition: all 0.2s ease-in-out;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 6px rgba(13,110,253,0.3);
+    outline: none;
+}
+
+.btn-submit {
+    background-color: #0d6efd;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-submit:hover {
+    background-color: #0b5ed7;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 576px) {
+    .edit-medical-record-container {
+        padding: 20px 15px;
+    }
+}
+</style>
+
+<div class="edit-medical-record-container">
+    <h2>Modifier le dossier médical</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            {{ form.patient.label_tag }}
+            {{ form.patient }}
+            {{ form.patient.errors }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.date.label_tag }}
+            {{ form.date }}
+            {{ form.date.errors }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.description.label_tag }}
+            {{ form.description }}
+            {{ form.description.errors }}
+        </div>
+
+        <button type="submit" class="btn-submit">Modifier</button>
+    </form>
+</div>
+
+{% endblock %}

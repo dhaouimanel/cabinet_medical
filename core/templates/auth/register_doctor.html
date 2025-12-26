@@ -1,0 +1,701 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  body, html {
+    height: 100%;
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    background-attachment: fixed;
+  }
+
+  .register-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .register-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230d6efd' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    z-index: 0;
+  }
+
+  .register-card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    padding: 50px 40px;
+    border-radius: 24px;
+    box-shadow: 
+      0 25px 50px rgba(13, 110, 253, 0.15),
+      0 10px 30px rgba(13, 110, 253, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    max-width: 900px;
+    width: 100%;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid rgba(13, 110, 253, 0.1);
+    position: relative;
+    z-index: 1;
+  }
+
+  .register-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 
+      0 40px 80px rgba(13, 110, 253, 0.2),
+      0 15px 40px rgba(13, 110, 253, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .register-header {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .register-card h2 {
+    color: #2c3e50;
+    font-weight: 800;
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .register-subtitle {
+    color: #5a6c7d;
+    font-size: 1rem;
+    margin-bottom: 30px;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .doctor-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    color: white;
+    font-size: 2rem;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.3);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-bottom: 25px;
+  }
+
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  .form-group {
+    position: relative;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-group label i {
+    color: #0d6efd;
+    width: 20px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 16px 20px;
+    border: 2px solid #e3f2fd;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: #f8fbff;
+    color: #2c3e50;
+    font-family: 'Inter', sans-serif;
+    box-sizing: border-box;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: #0d6efd;
+    background: white;
+    box-shadow: 
+      0 0 0 4px rgba(13, 110, 253, 0.1),
+      0 5px 15px rgba(13, 110, 253, 0.1);
+    outline: none;
+    transform: translateY(-2px);
+  }
+
+  input::placeholder {
+    color: #94a3b8;
+  }
+
+  .form-field-icon {
+    position: absolute;
+    right: 20px;
+    top: 42px;
+    color: #94a3b8;
+    font-size: 1.1rem;
+    transition: color 0.3s ease;
+  }
+
+  .form-group:focus-within .form-field-icon {
+    color: #0d6efd;
+  }
+
+  .btn-register {
+    background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+    color: #fff;
+    border: none;
+    padding: 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-register::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: 0.5s;
+  }
+
+  .btn-register:hover {
+    transform: translateY(-3px);
+    box-shadow: 
+      0 15px 40px rgba(13, 110, 253, 0.4),
+      0 5px 20px rgba(13, 110, 253, 0.2);
+  }
+
+  .btn-register:hover::before {
+    left: 100%;
+  }
+
+  .btn-register:active {
+    transform: translateY(0);
+  }
+
+  .register-links {
+    margin-top: 30px;
+    text-align: center;
+    padding-top: 25px;
+    border-top: 2px solid #eef5ff;
+  }
+
+  .register-links p {
+    color: #5a6c7d;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+  }
+
+  .link-group {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .register-links a {
+    color: #0d6efd;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f0f7ff;
+    border: 2px solid transparent;
+  }
+
+  .register-links a:hover {
+    background: white;
+    border-color: #0d6efd;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.1);
+    color: #0a58ca;
+  }
+
+  /* Styles pour les erreurs de formulaire */
+  .errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 5px 0;
+  }
+
+  .errorlist li {
+    color: #dc3545;
+    font-size: 0.9rem;
+    padding: 8px 12px;
+    background: #ffeaea;
+    border-radius: 8px;
+    margin-top: 5px;
+    border-left: 4px solid #dc3545;
+  }
+
+  .helptext {
+    display: block;
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-top: 5px;
+    font-style: italic;
+  }
+
+  /* Animation pour les champs */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .form-group {
+    animation: fadeInUp 0.5s ease forwards;
+  }
+
+  @media (max-width: 992px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .register-card {
+      padding: 40px 30px;
+      max-width: 90%;
+    }
+    
+    .register-card h2 {
+      font-size: 1.8rem;
+    }
+    
+    .doctor-icon {
+      width: 70px;
+      height: 70px;
+      font-size: 1.8rem;
+    }
+    
+    input, select, textarea {
+      padding: 14px 18px;
+    }
+    
+    .link-group {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .register-links a {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .register-card {
+      padding: 30px 20px;
+      border-radius: 20px;
+    }
+    
+    .register-card h2 {
+      font-size: 1.5rem;
+    }
+    
+    .doctor-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 1.5rem;
+    }
+    
+    .btn-register {
+      padding: 16px;
+      font-size: 1rem;
+    }
+  }
+
+  /* Amélioration de la visibilité du focus */
+  input:focus-visible, 
+  select:focus-visible, 
+  textarea:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+  }
+
+  /* Style pour les champs obligatoires */
+  .required label::after {
+    content: ' *';
+    color: #dc3545;
+  }
+
+  /* Animation de chargement */
+  .loading {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #0d6efd;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Effet de vague en bas de la carte */
+  .register-card::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 5%;
+    width: 90%;
+    height: 20px;
+    background: rgba(13, 110, 253, 0.1);
+    border-radius: 50%;
+    filter: blur(10px);
+    z-index: -1;
+  }
+
+  /* Mise en page horizontale pour les champs spécifiques */
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+  }
+
+  .form-row .form-group {
+    margin-bottom: 0;
+  }
+
+  /* Pour les champs qui doivent occuper toute la largeur */
+  .form-grid .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+</style>
+
+<div class="register-wrapper">
+  <div class="register-card">
+    <div class="register-header">
+      <div class="doctor-icon">👨‍⚕️</div>
+      <h2>Créer un compte Docteur</h2>
+      <p class="register-subtitle">Rejoignez notre plateforme médicale sécurisée et commencez à gérer vos patients en ligne</p>
+    </div>
+    
+    <form method="post" id="registerForm">
+      {% csrf_token %}
+      
+      <div class="form-grid">
+        <!-- Première ligne : Nom et Prénom -->
+        <div class="form-row full-width">
+          <div class="form-group required">
+            <label for="{{ form.first_name.id_for_label }}">
+              <i class="bi bi-person-circle"></i> {{ form.first_name.label }}
+            </label>
+            {{ form.first_name }}
+            {% if form.first_name.help_text %}
+              <span class="helptext">{{ form.first_name.help_text }}</span>
+            {% endif %}
+            {% if form.first_name.errors %}
+              <div class="errorlist">
+                {% for error in form.first_name.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <span class="form-field-icon">
+              <i class="bi bi-person-vcard"></i>
+            </span>
+          </div>
+          
+          <div class="form-group required">
+            <label for="{{ form.last_name.id_for_label }}">
+              <i class="bi bi-person-badge"></i> {{ form.last_name.label }}
+            </label>
+            {{ form.last_name }}
+            {% if form.last_name.help_text %}
+              <span class="helptext">{{ form.last_name.help_text }}</span>
+            {% endif %}
+            {% if form.last_name.errors %}
+              <div class="errorlist">
+                {% for error in form.last_name.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <span class="form-field-icon">
+              <i class="bi bi-person-video3"></i>
+            </span>
+          </div>
+        </div>
+        
+        <!-- Deuxième ligne : Username et Email -->
+        <div class="form-row full-width">
+          <div class="form-group required">
+            <label for="{{ form.username.id_for_label }}">
+              <i class="bi bi-person"></i> {{ form.username.label }}
+            </label>
+            {{ form.username }}
+            {% if form.username.help_text %}
+              <span class="helptext">{{ form.username.help_text }}</span>
+            {% endif %}
+            {% if form.username.errors %}
+              <div class="errorlist">
+                {% for error in form.username.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <span class="form-field-icon">
+              <i class="bi bi-person-check"></i>
+            </span>
+          </div>
+          
+          <div class="form-group required">
+            <label for="{{ form.email.id_for_label }}">
+              <i class="bi bi-envelope"></i> {{ form.email.label }}
+            </label>
+            {{ form.email }}
+            {% if form.email.help_text %}
+              <span class="helptext">{{ form.email.help_text }}</span>
+            {% endif %}
+            {% if form.email.errors %}
+              <div class="errorlist">
+                {% for error in form.email.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <span class="form-field-icon">
+              <i class="bi bi-envelope-check"></i>
+            </span>
+          </div>
+        </div>
+        
+        <!-- Mot de passe en pleine largeur -->
+        <div class="form-group full-width required">
+          <label for="{{ form.password1.id_for_label }}">
+            <i class="bi bi-lock"></i> {{ form.password1.label }}
+          </label>
+          {{ form.password1 }}
+          {% if form.password1.help_text %}
+            <span class="helptext">{{ form.password1.help_text }}</span>
+          {% endif %}
+          {% if form.password1.errors %}
+            <div class="errorlist">
+              {% for error in form.password1.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <span class="form-field-icon">
+            <i class="bi bi-key"></i>
+          </span>
+        </div>
+        
+        <!-- Confirmation du mot de passe en pleine largeur -->
+        <div class="form-group full-width required">
+          <label for="{{ form.password2.id_for_label }}">
+            <i class="bi bi-lock"></i> {{ form.password2.label }}
+          </label>
+          {{ form.password2 }}
+          {% if form.password2.help_text %}
+            <span class="helptext">{{ form.password2.help_text }}</span>
+          {% endif %}
+          {% if form.password2.errors %}
+            <div class="errorlist">
+              {% for error in form.password2.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <span class="form-field-icon">
+            <i class="bi bi-key"></i>
+          </span>
+        </div>
+        
+        <!-- Informations professionnelles -->
+        <div class="form-row full-width">
+          <div class="form-group required">
+            <label for="{{ form.speciality.id_for_label }}">
+              <i class="bi bi-heart-pulse"></i> Spécialité
+            </label>
+            {{ form.speciality }}
+            {% if form.speciality.help_text %}
+              <span class="helptext">{{ form.speciality.help_text }}</span>
+            {% endif %}
+            {% if form.speciality.errors %}
+              <div class="errorlist">
+                {% for error in form.speciality.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <span class="form-field-icon">
+              <i class="bi bi-heart"></i>
+            </span>
+          </div>
+          
+          <div class="form-group required">
+            <label for="{{ form.cabinet.id_for_label }}">
+              <i class="bi bi-building"></i> Cabinet
+            </label>
+            {{ form.cabinet }}
+            {% if form.cabinet.help_text %}
+              <span class="helptext">{{ form.cabinet.help_text }}</span>
+            {% endif %}
+            {% if form.cabinet.errors %}
+              <div class="errorlist">
+                {% for error in form.cabinet.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <span class="form-field-icon">
+              <i class="bi bi-hospital"></i>
+            </span>
+          </div>
+        </div>
+        
+        <!-- Horaires en pleine largeur -->
+        <div class="form-group full-width">
+          <label for="{{ form.horaires.id_for_label }}">
+            <i class="bi bi-clock"></i> Horaires
+          </label>
+          {{ form.horaires }}
+          {% if form.horaires.help_text %}
+            <span class="helptext">{{ form.horaires.help_text }}</span>
+          {% endif %}
+          {% if form.horaires.errors %}
+            <div class="errorlist">
+              {% for error in form.horaires.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <span class="form-field-icon">
+            <i class="bi bi-calendar-check"></i>
+          </span>
+        </div>
+        
+        <!-- Bouton de soumission en pleine largeur -->
+        <div class="form-group full-width">
+          <button type="submit" class="btn-register" id="submitBtn">
+            <span id="btnText">👨‍⚕️ Créer le compte Docteur</span>
+            <div class="loading" id="loadingSpinner"></div>
+          </button>
+        </div>
+      </div>
+    </form>
+    
+    <div class="register-links">
+      <p>Vous avez déjà un compte ?</p>
+      <div class="link-group">
+        <a href="{% url 'core:login' %}">
+          <i class="bi bi-box-arrow-in-right"></i> Se connecter
+        </a>
+        <a href="{% url 'core:register_patient' %}">
+          <i class="bi bi-person-plus"></i> Créer un compte Patient
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registerForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    
+    form.addEventListener('submit', function() {
+      // Désactiver le bouton et afficher l'animation de chargement
+      submitBtn.disabled = true;
+      btnText.style.display = 'none';
+      loadingSpinner.style.display = 'block';
+      submitBtn.style.opacity = '0.8';
+      submitBtn.style.cursor = 'not-allowed';
+    });
+    
+    // Animation de focus sur les champs
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+      });
+      
+      input.addEventListener('blur', function() {
+        if (!this.value) {
+          this.parentElement.classList.remove('focused');
+        }
+      });
+      
+      // Validation en temps réel
+      input.addEventListener('input', function() {
+        if (this.checkValidity()) {
+          this.style.borderColor = '#28a745';
+          this.style.backgroundColor = '#f0fff4';
+        } else {
+          this.style.borderColor = '#dc3545';
+          this.style.backgroundColor = '#ffeaea';
+        }
+      });
+    });
+    
+    // Effet d'apparition progressive
+    const formGroups = document.querySelectorAll('.form-group');
+    formGroups.forEach((group, index) => {
+      group.style.animationDelay = `${0.1 * (index + 1)}s`;
+    });
+  });
+</script>
+
+{% endblock %}

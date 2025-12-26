@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* Reset et fond général */
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+}
+
+/* Conteneur principal */
+.container.mt-4 {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* Carte principale */
+.record-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f9fbfd 100%);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 
+        0 10px 40px rgba(13, 110, 253, 0.08),
+        0 2px 10px rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Effet de bordure colorée */
+.record-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, #0d6efd, #25c6da);
+    border-radius: 20px 20px 0 0;
+}
+
+/* Titre */
+.record-card h2 {
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 30px;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f4f8;
+}
+
+.record-card h2 i {
+    background: linear-gradient(135deg, #0d6efd, #25c6da);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    font-size: 2.2rem;
+}
+
+/* En-tête du tableau */
+.table-modern thead {
+    background: linear-gradient(135deg, #0d6efd, #2980b9);
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+}
+
+.table-modern thead th {
+    color: #fff !important;
+    border: none;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 20px 16px;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.table-modern thead th:first-child {
+    border-radius: 12px 0 0 0;
+}
+
+.table-modern thead th:last-child {
+    border-radius: 0 12px 0 0;
+    border-right: none;
+}
+
+/* Corps du tableau */
+.table-modern tbody tr {
+    transition: all 0.3s ease;
+    border-bottom: 1px solid #f0f4f8;
+    background: white;
+}
+
+.table-modern tbody tr:hover {
+    background: linear-gradient(135deg, #f8fbff 0%, #f0f7ff 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(13, 110, 253, 0.08);
+    border-bottom: 1px solid #e1ecff;
+}
+
+.table-modern tbody tr:last-child {
+    border-bottom: none;
+}
+
+.table-modern tbody td {
+    padding: 20px 16px;
+    color: #4a5568;
+    font-weight: 500;
+    vertical-align: middle;
+    border: none;
+}
+
+/* Colonnes spécifiques */
+.table-modern tbody td:nth-child(1) {
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.table-modern tbody td:nth-child(2) {
+    color: #3498db;
+    font-weight: 600;
+}
+
+.table-modern tbody td:nth-child(3) {
+    color: #5a6c7d;
+    max-width: 300px;
+}
+
+/* Badge pour la date */
+.date-badge {
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    color: #0d6efd;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Bouton Télécharger PDF */
+.btn-pdf {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(46, 204, 113, 0.2);
+}
+
+.btn-pdf:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 204, 113, 0.3);
+    background: linear-gradient(135deg, #27ae60, #219653);
+    color: white;
+}
+
+/* Message vide */
+.empty-msg {
+    text-align: center;
+    padding: 60px 20px;
+    color: #95a5a6;
+    font-style: normal;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, #f8f9fa, #f1f3f4);
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+.empty-msg::before {
+    content: "📄";
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container.mt-4 {
+        padding: 0 15px;
+        margin: 20px auto;
+    }
+    
+    .record-card {
+        padding: 25px 20px;
+    }
+    
+    .record-card h2 {
+        font-size: 1.5rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .table-responsive {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #eef2f7;
+    }
+    
+    .table-modern thead th,
+    .table-modern tbody td {
+        padding: 15px 12px;
+        font-size: 0.9rem;
+    }
+    
+    .btn-pdf {
+        padding: 8px 15px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Animation d'entrée pour les lignes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.table-modern tbody tr {
+    animation: fadeInUp 0.5s ease forwards;
+}
+
+.table-modern tbody tr:nth-child(odd) {
+    animation-delay: 0.1s;
+}
+
+.table-modern tbody tr:nth-child(even) {
+    animation-delay: 0.2s;
+}
+
+/* Indicateur de statut */
+.status-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.status-active {
+    background: #2ecc71;
+    box-shadow: 0 0 10px rgba(46, 204, 113, 0.5);
+}
+
+/* Effet de focus sur les lignes */
+.table-modern tbody tr:focus-within {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+</style>
+
+<div class="container mt-4">
+    <div class="record-card">
+        
+
+        <h2><i class="bi bi-file-medical"></i> 📋 Mes Dossiers Médicaux</h2>
+
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-calendar-check"></i> Date</th>
+                        <th><i class="bi bi-person-badge"></i> Docteur</th>
+                        <th><i class="bi bi-file-text"></i> Description</th>
+                        <th><i class="bi bi-download"></i> Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>
+                            <span class="date-badge">
+                                <i class="bi bi-calendar3"></i>
+                                {{ r.date|date:"d M Y" }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #e3f2fd, #bbdefb); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0d6efd;">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <span>{{ r.doctor.user.get_full_name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <i class="bi bi-file-earmark-text" style="color: #0d6efd; margin-top: 3px;"></i>
+                                <div>
+                                    {{ r.description|truncatechars:60 }}
+                                    {% if r.description|length > 60 %}
+                                    <small style="color: #95a5a6; display: block; margin-top: 5px;">
+                                        Cliquer pour voir plus...
+                                    </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{% url 'core:patient_download_medical_record_pdf' r.id %}" 
+                               class="btn btn-pdf"
+                               title="Télécharger le dossier médical">
+                                <i class="bi bi-download"></i> PDF
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-msg">
+                                <div style="font-size: 3rem; margin-bottom: 15px;">📂</div>
+                                <h5 style="color: #7f8c8d; margin-bottom: 10px;">Aucun dossier médical</h5>
+                                <p style="color: #95a5a6; max-width: 400px; margin: 0 auto;">
+                                    Vos dossiers médicaux apparaîtront ici après vos consultations.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if records %}
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #f0f4f8;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="color: #7f8c8d; font-size: 0.9rem;">
+                    <i class="bi bi-info-circle"></i> 
+                    Total : {{ records.count }} dossier(s) médical(aux)
+                </div>
+                <div style="color: #7f8c8d; font-size: 0.9rem;">
+                    <i class="bi bi-shield-check"></i> 
+                    Vos données sont sécurisées et confidentielles
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

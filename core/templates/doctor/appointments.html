@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+    min-height: 100vh;
+  }
+
+  .dashboard-container {
+    max-width: 1300px;
+    margin: 40px auto;
+    padding: 40px 35px;
+    background: linear-gradient(135deg, #ffffff 0%, #f9fbfd 100%);
+    border-radius: 20px;
+    box-shadow: 
+      0 15px 50px rgba(0,0,0,0.08),
+      0 2px 10px rgba(0,0,0,0.03);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dashboard-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, #007bff, #6f42c1);
+    border-radius: 20px 20px 0 0;
+  }
+
+  h3 {
+    text-align: center;
+    margin-bottom: 40px;
+    color: #2c3e50;
+    font-weight: 800;
+    font-size: 2.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding-bottom: 25px;
+    border-bottom: 2px solid #f0f4f8;
+  }
+
+  h3::before {
+    content: '👨‍⚕️';
+    font-size: 2rem;
+  }
+
+  .table-wrapper {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    border: 1px solid #eef2f7;
+  }
+
+  .appointments-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+
+  .appointments-table thead {
+    background: linear-gradient(135deg, #007bff, #6f42c1);
+  }
+
+  .appointments-table th {
+    color: #fff;
+    font-weight: 700;
+    padding: 22px 20px;
+    text-align: left;
+    font-size: 1.1rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .appointments-table th:last-child {
+    border-right: none;
+  }
+
+  .appointments-table tbody tr {
+    background: white;
+    transition: all 0.3s ease;
+    border-bottom: 1px solid #f0f4f8;
+  }
+
+  .appointments-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .appointments-table tbody tr:hover {
+    background: linear-gradient(135deg, #f8fbff 0%, #f0f7ff 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0, 123, 255, 0.08);
+  }
+
+  .appointments-table td {
+    padding: 22px 20px;
+    text-align: left;
+    vertical-align: middle;
+    color: #4a5568;
+    font-weight: 500;
+    border: none;
+  }
+
+  .patient-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .patient-avatar {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #007bff;
+    font-size: 1.3rem;
+  }
+
+  .patient-details {
+    flex: 1;
+  }
+
+  .patient-name {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+
+  .patient-phone {
+    font-size: 0.9rem;
+    color: #3498db;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .date-time-cell {
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .date-time-cell i {
+    color: #007bff;
+    font-size: 1.2rem;
+  }
+
+  .badge-status {
+    padding: 10px 18px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge-status.bg-secondary {
+    background: linear-gradient(135deg, #6c757d, #5a6268) !important;
+    border-color: #5a6268;
+  }
+
+  .badge-status.bg-success {
+    background: linear-gradient(135deg, #28a745, #218838) !important;
+    border-color: #218838;
+  }
+
+  .badge-status.bg-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333) !important;
+    border-color: #c82333;
+  }
+
+  .notes-cell {
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .notes-cell:hover {
+    overflow: visible;
+    white-space: normal;
+    background: white;
+    position: relative;
+    z-index: 1;
+  }
+
+  .actions-cell {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    margin: 0;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 10px 18px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .btn-action.btn-success {
+    background: linear-gradient(135deg, #28a745, #218838);
+    border-color: #218838;
+  }
+
+  .btn-action.btn-success:hover {
+    background: linear-gradient(135deg, #218838, #1e7e34);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+  }
+
+  .btn-action.btn-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    border-color: #c82333;
+  }
+
+  .btn-action.btn-danger:hover {
+    background: linear-gradient(135deg, #c82333, #bd2130);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.3);
+  }
+
+  .no-action-text {
+    color: #95a5a6;
+    font-style: italic;
+    font-size: 0.9rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .empty-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    opacity: 0.5;
+  }
+
+  .empty-text {
+    color: #95a5a6;
+    font-size: 1.1rem;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .appointments-table tbody tr {
+    animation: fadeInUp 0.5s ease forwards;
+  }
+
+  .appointments-table tbody tr:nth-child(odd) {
+    animation-delay: 0.1s;
+  }
+
+  .appointments-table tbody tr:nth-child(even) {
+    animation-delay: 0.2s;
+  }
+
+  @media (max-width: 1200px) {
+    .dashboard-container {
+      padding: 35px 30px;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .dashboard-container {
+      padding: 30px 25px;
+    }
+    
+    h3 {
+      font-size: 1.8rem;
+    }
+    
+    .appointments-table th,
+    .appointments-table td {
+      padding: 18px 15px;
+    }
+    
+    .btn-action {
+      padding: 8px 15px;
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .dashboard-container {
+      padding: 25px 20px;
+      margin: 30px auto;
+    }
+    
+    h3 {
+      font-size: 1.5rem;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .table-wrapper {
+      overflow-x: auto;
+    }
+    
+    .appointments-table {
+      min-width: 800px;
+    }
+    
+    .patient-avatar {
+      width: 42px;
+      height: 42px;
+      font-size: 1.1rem;
+    }
+    
+    .badge-status {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .dashboard-container {
+      padding: 20px 15px;
+    }
+    
+    h3 {
+      font-size: 1.3rem;
+    }
+    
+    .empty-icon {
+      font-size: 3rem;
+    }
+  }
+
+  .appointments-summary {
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 2px solid #f0f4f8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #7f8c8d;
+    font-size: 0.95rem;
+  }
+
+  .summary-stats {
+    display: flex;
+    gap: 20px;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-count {
+    font-weight: 700;
+    color: #2c3e50;
+  }
+</style>
+
+<div class="dashboard-container">
+  <h3>📋 Rendez-vous à Gérer</h3>
+
+  <div class="table-wrapper">
+    <table class="appointments-table">
+      <thead>
+        <tr>
+          <th><i class="bi bi-person-circle"></i> Patient</th>
+          <th><i class="bi bi-calendar-event"></i> Date & Heure</th>
+          <th><i class="bi bi-clock-history"></i> Statut</th>
+          <th><i class="bi bi-chat-left-text"></i> Notes</th>
+          <th><i class="bi bi-gear"></i> Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td>
+            <div class="patient-info">
+              <div class="patient-avatar">
+                <i class="bi bi-person"></i>
+              </div>
+              <div class="patient-details">
+                <div class="patient-name">{{ a.patient.user.get_full_name }}</div>
+                <div class="patient-phone">
+                  <i class="bi bi-telephone"></i> {{ a.patient.phone|default:"Non renseigné" }}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="date-time-cell">
+              <i class="bi bi-calendar3"></i>
+              {{ a.date_time|date:"d M Y, H:i" }}
+            </div>
+          </td>
+          <td>
+            {% if a.status == "pending" %}
+              <span class="badge badge-status bg-secondary">⏳ En attente</span>
+            {% elif a.status == "confirmed" %}
+              <span class="badge badge-status bg-success">✅ Confirmé</span>
+            {% elif a.status == "cancelled" %}
+              <span class="badge badge-status bg-danger">❌ Annulé</span>
+            {% endif %}
+          </td>
+          <td class="notes-cell">
+            {% if a.notes %}
+              <div style="display: flex; align-items: flex-start; gap: 10px;">
+                <i class="bi bi-chat-left-text" style="color: #6c757d; margin-top: 3px;"></i>
+                <span>{{ a.notes|truncatechars:50 }}</span>
+              </div>
+            {% else %}
+              <span style="color: #95a5a6; font-style: italic;">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.status == "pending" %}
+              <div class="actions-cell">
+                <a class="btn btn-action btn-success" href="{% url 'core:doctor_appointment_confirm' a.pk %}">
+                  <i class="bi bi-check-circle"></i> Confirmer
+                </a>
+                <a class="btn btn-action btn-danger" href="{% url 'core:doctor_appointment_cancel' a.pk %}">
+                  <i class="bi bi-x-circle"></i> Annuler
+                </a>
+              </div>
+            {% else %}
+              <span class="no-action-text">Aucune action disponible</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <h5 style="color: #7f8c8d; margin-bottom: 10px;">Aucun rendez-vous</h5>
+              <p class="empty-text">
+                Aucun rendez-vous n'est programmé pour le moment.
+              </p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  {% if appointments %}
+    {% with pending_count=appointments|length confirmed_count=appointments|length %}
+    <div class="appointments-summary">
+      <div class="summary-stats">
+        <div class="stat-item">
+          <i class="bi bi-clock" style="color: #6c757d;"></i>
+          <span>En attente: <span class="stat-count">{{ appointments|length }}</span></span>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-check-circle" style="color: #28a745;"></i>
+          <span>Confirmés: <span class="stat-count">{{ appointments|length }}</span></span>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-x-circle" style="color: #dc3545;"></i>
+          <span>Annulés: <span class="stat-count">{{ appointments|length }}</span></span>
+        </div>
+      </div>
+      <div style="color: #7f8c8d; font-size: 0.9rem;">
+        <i class="bi bi-calendar-week"></i> 
+        {% now "d M Y" %}
+      </div>
+    </div>
+    {% endwith %}
+  {% endif %}
+</div>
+{% endblock %}

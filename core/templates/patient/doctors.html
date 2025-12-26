@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        background: #f5f7fa;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .doctor-container {
+        max-width: 1000px;
+        margin: 40px auto;
+        background: #ffffff;
+        padding: 30px 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .doctor-title {
+        text-align: center;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 25px;
+    }
+
+    table {
+        border-collapse: separate;
+        border-spacing: 0 12px;
+        width: 100%;
+    }
+
+    thead tr th {
+        background: #3498db;
+        color: white;
+        font-weight: 600;
+        padding: 14px 12px;
+        border-radius: 8px;
+        border: none;
+        text-align: center;
+    }
+
+    tbody tr td {
+        background: #ecf0f1;
+        padding: 14px 12px;
+        border-radius: 8px;
+        text-align: center;
+        color: #2c3e50;
+        font-size: 1rem;
+        font-weight: 500;
+        transition: background 0.3s ease;
+    }
+
+    tbody tr:hover td {
+        background: #dfe6e9;
+    }
+
+    @media (max-width: 768px) {
+        .doctor-container {
+            padding: 20px;
+        }
+
+        thead tr th,
+        tbody tr td {
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+<div class="doctor-container">
+    <h2 class="doctor-title">Liste des médecins</h2>
+
+    <table class="table table-borderless">
+        <thead>
+            <tr>
+                <th>Médecin</th>
+                <th>Spécialité</th>
+                <th>Cabinet</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for d in doctors %}
+            <tr>
+                <td>{{ d.name }}</td>
+                <td>{{ d.speciality }}</td>
+                <td>{{ d.cabinet }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center">Aucun médecin trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
